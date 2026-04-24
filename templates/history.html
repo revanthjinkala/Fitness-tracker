@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Workout History</title>
+<style>
+body {
+    font-family: Arial;
+    background:#020617;
+    color:white;
+    padding:40px;
+}
+table {
+    width:100%;
+    border-collapse: collapse;
+}
+th, td {
+    padding:12px;
+    border-bottom:1px solid #333;
+    text-align:center;
+}
+th { color:#00ff9c; }
+</style>
+</head>
+<body>
+
+<h1>📊 Workout History</h1>
+
+<table>
+<tr>
+<th>Exercise</th>
+<th>Duration</th>
+<th>Date</th>
+</tr>
+
+{% for row in history %}
+<tr>
+<td>{{ row[0] }}</td>
+<td>{{ row[1] }} sec</td>
+<td>{{ row[2] }}</td>
+</tr>
+{% endfor %}
+
+</table>
+
+</body>
+</html>
