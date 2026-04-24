@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ exercise_name }} | Workout</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <style>
+    .timer-time {
+      font-size: 72px;
+      font-weight: bold;
+      color: var(--accent);
+      margin: 40px 0;
+      text-align: center;
+    }
+    .timer-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>{{ exercise_name }}</h1>
+
+    <div class="timer-time" id="countdown">2:00</div>
+
+    <div class="timer-buttons">
+      <button class="start" onclick="startExercise()">Start</button>
+      <button class="cancel" onclick="cancelExercise()">Cancel</button>
+    </div>
+
+    <div id="done-msg" style="margin-top:20px;text-align:center;"></div>
+
+    <p style="text-align:center;"><a href="/dashboard">Back to Dashboard</a></p>
+  </div>
+
+  <script>
+    let interval, duration = 120, secondsLeft = 120;
+
+    function updateDisplay() {
+      const mins = Math.floor(secondsLeft / 60);
+      const secs = secondsLeft % 60;
+      document.getElementById('countdown').textContent = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    function startExercise() {
+      secondsLeft = duration;
+      updateDisplay();
+
+      interval = setInterval(() => {
+        secondsLeft--;
+        updateDisplay();
+
+        if (secondsLeft <= 0) {
+          clearInterval(interval);
+          document.getElementById('done-msg').innerText = '✅ Done! Great job! Saving...';
+          saveExercise();
+        }
+      }, 1000);
+    }
+
+    function cancelExercise() {
+      clearInterval(interval);
+      document.getElementById('countdown').textContent = '2:00';
+      document.getElementById('done-msg').innerText = '⏹️ Exercise canceled.';
+    }
+
+    function saveExercise() {
+      fetch('/save-exercise', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          exercise: "{{ exercise_name }}",
+          duration: duration
+        })
+      }).then(() => {
+        document.getElementById('done-msg').innerText += ' ✅ Saved to history!';
+      });
+    }
+  </script>
+</body>
+</html>
